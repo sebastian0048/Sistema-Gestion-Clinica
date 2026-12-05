@@ -1,0 +1,14 @@
+build/
+build-*/
+data/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.csv
+*.exe
+*.o
+*.obj
+.vscode/
+.idea/
+CMakeUserPresets.json
