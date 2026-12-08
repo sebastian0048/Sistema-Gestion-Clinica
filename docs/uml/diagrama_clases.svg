@@ -1,0 +1,187 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 1110" width="920" height="1110" font-family="Helvetica, Arial, sans-serif">
+  <rect width="920" height="1110" fill="#f7fbfc"/>
+  <rect x="0" y="0" width="920" height="52" fill="#0f4c5c"/>
+  <text x="460" y="33" text-anchor="middle" fill="#ffffff" font-size="19" font-weight="bold">Diagrama UML de Clases - Sistema de Gestión Clínica</text>
+
+  <!-- FILA 1: IClinicaService -->
+  <g transform="translate(275, 70)">
+    <rect width="370" height="112" rx="6" fill="#ffffff" stroke="#0f4c5c" stroke-width="2"/>
+    <rect width="370" height="40" rx="6" fill="#dff2f6" stroke="#0f4c5c" stroke-width="2"/>
+    <text x="185" y="17" text-anchor="middle" fill="#0f4c5c" font-size="11.5" font-weight="bold">&lt;&lt;interface&gt;&gt;</text>
+    <text x="185" y="34" text-anchor="middle" fill="#0a3642" font-size="14" font-weight="bold">IClinicaService</text>
+    <text x="12" y="60" fill="#0f172a" font-size="12" font-weight="bold">+ registrarConsulta / actualizarConsulta / eliminarConsulta</text>
+    <text x="12" y="80" fill="#0f172a" font-size="12" font-weight="bold">+ cambiarEstadoConsulta / deshacerUltimaOperacion</text>
+    <text x="12" y="100" fill="#0f172a" font-size="12" font-weight="bold">+ gestionarPacientes, Medicos, Usuarios y Reportes</text>
+  </g>
+
+  <!-- Herencia a Proxy y Controller -->
+  <line x1="225" y1="224" x2="352.5" y2="186.7" stroke="#0f4c5c" stroke-width="2.2" stroke-dasharray="6,4"/>
+  <polygon points="365.0,183.0 354.4,192.9 350.7,180.4" fill="#ffffff" stroke="#0f4c5c" stroke-width="1.8"/>
+  <line x1="695" y1="224" x2="567.5" y2="186.7" stroke="#0f4c5c" stroke-width="2.2" stroke-dasharray="6,4"/>
+  <polygon points="555.0,183.0 569.3,180.4 565.6,192.9" fill="#ffffff" stroke="#0f4c5c" stroke-width="1.8"/>
+
+  <!-- FILA 2: Proxy y Controller -->
+  <g transform="translate(30, 224)">
+    <rect width="390" height="146" rx="6" fill="#ffffff" stroke="#b91c1c" stroke-width="2"/>
+    <rect width="390" height="32" rx="6" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+    <text x="195" y="22" text-anchor="middle" fill="#991b1b" font-size="14" font-weight="bold">ClinicaControllerProxy (Proxy)</text>
+    <text x="12" y="54" fill="#0f172a" font-size="12" font-weight="bold">- real_ : shared_ptr&lt;ClinicaController&gt;</text>
+    <text x="12" y="74" fill="#0f172a" font-size="12" font-weight="bold">- sesion_ : optional&lt;Usuario&gt;</text>
+    <line x1="0" y1="84" x2="390" y2="84" stroke="#fca5a5" stroke-width="1.5"/>
+    <text x="12" y="104" fill="#0f172a" font-size="12" font-weight="bold">+ iniciarSesion(user, pass) / cerrarSesion()</text>
+    <text x="12" y="124" fill="#0f172a" font-size="12" font-weight="bold">- exigirSesion() / exigirAdministrador(accion)</text>
+    <text x="12" y="140" fill="#1e293b" font-size="11.5" font-weight="bold">- bloqueo temporal: 5 intentos / 30 s</text>
+  </g>
+
+  <line x1="420" y1="297" x2="488.0" y2="297.0" stroke="#0f4c5c" stroke-width="2.2"/>
+  <polygon points="499.0,297.0 488.0,302.2 488.0,291.8" fill="#0f4c5c" stroke="#0f4c5c" stroke-width="1.8"/>
+
+  <g transform="translate(500, 224)">
+    <rect width="390" height="146" rx="6" fill="#ffffff" stroke="#0f4c5c" stroke-width="2"/>
+    <rect width="390" height="32" rx="6" fill="#0f4c5c" stroke="#0f4c5c" stroke-width="2"/>
+    <text x="195" y="22" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="bold">ClinicaController (Controlador)</text>
+    <text x="12" y="54" fill="#0f172a" font-size="12" font-weight="bold">- modelo_ : shared_ptr&lt;ClinicaModel&gt;</text>
+    <text x="12" y="74" fill="#0f172a" font-size="12" font-weight="bold">- historial_ : HistorialComandos</text>
+    <line x1="0" y1="84" x2="390" y2="84" stroke="#94c5d0" stroke-width="1.5"/>
+    <text x="12" y="104" fill="#0f172a" font-size="12" font-weight="bold">+ registrarConsulta / actualizar / eliminar()</text>
+    <text x="12" y="124" fill="#0f172a" font-size="12" font-weight="bold">+ deshacerUltimaOperacion() : string</text>
+    <text x="12" y="140" fill="#1e293b" font-size="11.5" font-weight="bold">+ autenticar / exportarReporteCsv / Html()</text>
+  </g>
+
+  <!-- Conexiones Fila 2 -> Fila 3 -->
+  <line x1="160" y1="414" x2="160.0" y2="382.0" stroke="#0f4c5c" stroke-width="2.2"/>
+  <polygon points="160.0,371.0 165.2,382.0 154.8,382.0" fill="#0f4c5c" stroke="#0f4c5c" stroke-width="1.8"/>
+  <line x1="590" y1="370" x2="475.4" y2="409.4" stroke="#0f4c5c" stroke-width="2.2"/>
+  <polygon points="465.0,413.0 473.7,404.5 477.1,414.3" fill="#0f4c5c" stroke="#0f4c5c" stroke-width="1.8"/>
+  <line x1="775" y1="370" x2="775.0" y2="402.0" stroke="#0f4c5c" stroke-width="2.2"/>
+  <polygon points="775.0,413.0 769.8,402.0 780.2,402.0" fill="#0f4c5c" stroke="#0f4c5c" stroke-width="1.8"/>
+
+  <!-- FILA 3: Vista+Observer, ClinicaModel, Command -->
+  <g transform="translate(30, 414)">
+    <rect width="260" height="148" rx="6" fill="#ffffff" stroke="#15803d" stroke-width="2"/>
+    <rect width="260" height="38" rx="6" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+    <text x="130" y="16" text-anchor="middle" fill="#15803d" font-size="11" font-weight="bold">&lt;&lt;interface&gt;&gt; IClinicaObserver</text>
+    <text x="130" y="32" text-anchor="middle" fill="#14532d" font-size="13" font-weight="bold">ClinicaWindow (Qt6)</text>
+    <text x="10" y="60" fill="#0f172a" font-size="11.8" font-weight="bold">- servicio_ : ClinicaControllerProxy&amp;</text>
+    <line x1="0" y1="70" x2="260" y2="70" stroke="#86efac" stroke-width="1.5"/>
+    <text x="10" y="92" fill="#0f172a" font-size="11.8" font-weight="bold">+ alCambiarClinica(evento)</text>
+    <text x="10" y="114" fill="#0f172a" font-size="11.8" font-weight="bold">LoginDialog y SetupAdminDialog</text>
+    <text x="10" y="136" fill="#1e293b" font-size="11.5" font-weight="bold">Vista alternativa: src/main.cpp</text>
+  </g>
+
+  <g transform="translate(310, 414)">
+    <rect width="310" height="148" rx="6" fill="#ffffff" stroke="#0f4c5c" stroke-width="2"/>
+    <rect width="310" height="32" rx="6" fill="#1d7a8c" stroke="#0f4c5c" stroke-width="2"/>
+    <text x="155" y="22" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="bold">ClinicaModel (Modelo)</text>
+    <text x="12" y="54" fill="#0f172a" font-size="12" font-weight="bold">- repo_ : unique_ptr&lt;IClinicaRepository&gt;</text>
+    <text x="12" y="74" fill="#0f172a" font-size="12" font-weight="bold">- observadores_ : vector&lt;IClinicaObserver*&gt;</text>
+    <line x1="0" y1="84" x2="310" y2="84" stroke="#94c5d0" stroke-width="1.5"/>
+    <text x="12" y="104" fill="#0f172a" font-size="12" font-weight="bold">+ prepararNuevaConsulta / CambioEstado()</text>
+    <text x="12" y="124" fill="#0f172a" font-size="12" font-weight="bold">+ notificarCambio(accion, detalle)</text>
+    <text x="12" y="140" fill="#1e293b" font-size="11.5" font-weight="bold">+ obtenerResumenCaja / filtrarConsultas()</text>
+  </g>
+
+  <line x1="310" y1="488" x2="302.0" y2="488.0" stroke="#15803d" stroke-width="2.2" stroke-dasharray="6,4"/>
+  <polygon points="291.0,488.0 302.0,482.8 302.0,493.2" fill="#15803d" stroke="#15803d" stroke-width="1.8"/>
+
+  <g transform="translate(640, 414)">
+    <rect width="250" height="148" rx="6" fill="#ffffff" stroke="#1d7a8c" stroke-width="2"/>
+    <rect width="250" height="32" rx="6" fill="#dff2f6" stroke="#1d7a8c" stroke-width="2"/>
+    <text x="125" y="22" text-anchor="middle" fill="#0a3642" font-size="13.5" font-weight="bold">Command (Deshacer)</text>
+    <text x="10" y="54" fill="#0f4c5c" font-size="12" font-weight="bold">IComandoClinica:</text>
+    <text x="10" y="74" fill="#0f172a" font-size="11.8" font-weight="bold">+ ejecutar() / deshacer()</text>
+    <line x1="0" y1="84" x2="250" y2="84" stroke="#94c5d0" stroke-width="1.5"/>
+    <text x="10" y="104" fill="#0f4c5c" font-size="12" font-weight="bold">HistorialComandos:</text>
+    <text x="10" y="124" fill="#0f172a" font-size="11.8" font-weight="bold">- pilaUndo_ : stack&lt;IComando&gt;</text>
+    <text x="10" y="140" fill="#1e293b" font-size="11.5" font-weight="bold">Registrar / Actualizar / Eliminar</text>
+  </g>
+
+  <!-- Conexiones Fila 3 -> Fila 4 -->
+  <line x1="370" y1="562" x2="235.6" y2="600.0" stroke="#0f4c5c" stroke-width="2.2"/>
+  <polygon points="225.0,603.0 234.2,595.0 237.0,605.0" fill="#0f4c5c" stroke="#0f4c5c" stroke-width="1.8"/>
+  <line x1="465" y1="562" x2="465.0" y2="592.0" stroke="#0f4c5c" stroke-width="2.2"/>
+  <polygon points="465.0,603.0 459.8,592.0 470.2,592.0" fill="#0f4c5c" stroke="#0f4c5c" stroke-width="1.8"/>
+  <line x1="560" y1="562" x2="714.3" y2="600.3" stroke="#0f4c5c" stroke-width="2.2"/>
+  <polygon points="725.0,603.0 713.1,605.4 715.6,595.3" fill="#0f4c5c" stroke="#0f4c5c" stroke-width="1.8"/>
+
+  <!-- FILA 4: Strategy+Decorator, State, Repository -->
+  <g transform="translate(30, 604)">
+    <rect width="340" height="164" rx="6" fill="#ffffff" stroke="#1d7a8c" stroke-width="2"/>
+    <rect width="340" height="38" rx="6" fill="#dff2f6" stroke="#1d7a8c" stroke-width="2"/>
+    <text x="170" y="16" text-anchor="middle" fill="#0f4c5c" font-size="11" font-weight="bold">&lt;&lt;interface&gt;&gt; Strategy + Decorator</text>
+    <text x="170" y="32" text-anchor="middle" fill="#0a3642" font-size="13.5" font-weight="bold">TarifaStrategy / TarifaDecorator</text>
+    <text x="12" y="58" fill="#0f172a" font-size="12" font-weight="bold">+ calcular(montoBase) : double</text>
+    <text x="12" y="78" fill="#0f172a" font-size="12" font-weight="bold">+ nombre() / descripcionModificadores()</text>
+    <line x1="0" y1="88" x2="340" y2="88" stroke="#94c5d0" stroke-width="1.5"/>
+    <text x="12" y="108" fill="#0f172a" font-size="11.8" font-weight="bold">Seguros: Particular, SeguroPrivado, SIS</text>
+    <text x="12" y="128" fill="#0f172a" font-size="11.8" font-weight="bold">Decoradores: AdultoMayor, Emergencia,</text>
+    <text x="12" y="148" fill="#0f4c5c" font-size="11.8" font-weight="bold">CopagoLaboratorio (TarifaStrategyFactory)</text>
+  </g>
+
+  <g transform="translate(388, 604)">
+    <rect width="204" height="164" rx="6" fill="#ffffff" stroke="#1d7a8c" stroke-width="2"/>
+    <rect width="204" height="38" rx="6" fill="#dff2f6" stroke="#1d7a8c" stroke-width="2"/>
+    <text x="102" y="16" text-anchor="middle" fill="#0f4c5c" font-size="11" font-weight="bold">&lt;&lt;interface&gt;&gt; State</text>
+    <text x="102" y="32" text-anchor="middle" fill="#0a3642" font-size="13" font-weight="bold">IEstadoConsultaState</text>
+    <text x="10" y="60" fill="#0f172a" font-size="11.5" font-weight="bold">+ puedeTransicionarA()</text>
+    <text x="10" y="80" fill="#0f172a" font-size="11.5" font-weight="bold">+ esEditable() : bool</text>
+    <line x1="0" y1="92" x2="204" y2="92" stroke="#94c5d0" stroke-width="1.5"/>
+    <text x="10" y="114" fill="#0f172a" font-size="11.8" font-weight="bold">- ProgramadaState</text>
+    <text x="10" y="134" fill="#0f172a" font-size="11.8" font-weight="bold">- AtendidaState</text>
+    <text x="10" y="154" fill="#0f172a" font-size="11.8" font-weight="bold">- CanceladaState</text>
+  </g>
+
+  <g transform="translate(610, 604)">
+    <rect width="280" height="164" rx="6" fill="#ffffff" stroke="#15803d" stroke-width="2"/>
+    <rect width="280" height="38" rx="6" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+    <text x="140" y="16" text-anchor="middle" fill="#15803d" font-size="11" font-weight="bold">&lt;&lt;interface&gt;&gt; Repository + ISP</text>
+    <text x="140" y="32" text-anchor="middle" fill="#14532d" font-size="13.5" font-weight="bold">IClinicaRepository</text>
+    <text x="10" y="58" fill="#0f172a" font-size="11.5" font-weight="bold">Compone 5 contratos: Consulta,</text>
+    <text x="10" y="76" fill="#0f172a" font-size="11.5" font-weight="bold">Paciente, Medico, Usuario, Auditoria</text>
+    <line x1="0" y1="88" x2="280" y2="88" stroke="#86efac" stroke-width="1.5"/>
+    <text x="10" y="110" fill="#14532d" font-size="11.8" font-weight="bold">Implementaciones (Factory):</text>
+    <text x="10" y="130" fill="#0f172a" font-size="11.8" font-weight="bold">- SqliteClinicaRepository (SQLite3)</text>
+    <text x="10" y="150" fill="#0f172a" font-size="11.8" font-weight="bold">- CsvClinicaRepository (CSV)</text>
+  </g>
+
+  <!-- FILA 5: Entidades de dominio y utilidades -->
+  <g transform="translate(30, 796)">
+    <rect width="860" height="196" rx="6" fill="#ffffff" stroke="#0f4c5c" stroke-width="2"/>
+    <rect width="860" height="32" rx="6" fill="#0f4c5c" stroke="#0f4c5c" stroke-width="2"/>
+    <text x="430" y="22" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="bold">Entidades de Dominio, Fábricas y Seguridad</text>
+
+    <rect x="18" y="48" width="264" height="132" rx="6" fill="#f4fafb" stroke="#1d7a8c" stroke-width="1.6"/>
+    <text x="150" y="70" text-anchor="middle" fill="#0f4c5c" font-size="13" font-weight="bold">Jerarquía Persona</text>
+    <text x="28" y="94" fill="#0f172a" font-size="11.8" font-weight="bold">Persona: id, nombre</text>
+    <text x="28" y="116" fill="#0f172a" font-size="11.8" font-weight="bold">Paciente : Persona (dni, fechaNac,</text>
+    <text x="28" y="134" fill="#0f172a" font-size="11.8" font-weight="bold">teléfono, correo)</text>
+    <text x="28" y="158" fill="#0f172a" font-size="11.8" font-weight="bold">Medico : Persona (cmp, especialidad)</text>
+
+    <rect x="298" y="48" width="264" height="132" rx="6" fill="#f4fafb" stroke="#1d7a8c" stroke-width="1.6"/>
+    <text x="430" y="70" text-anchor="middle" fill="#0f4c5c" font-size="13" font-weight="bold">Operación y Seguridad</text>
+    <text x="308" y="94" fill="#0f172a" font-size="11.8" font-weight="bold">Consulta: fechaHora, pacienteId,</text>
+    <text x="308" y="112" fill="#0f172a" font-size="11.8" font-weight="bold">medicoId, seguro, montos, estado</text>
+    <text x="308" y="136" fill="#0f172a" font-size="11.8" font-weight="bold">Usuario: username, hash, salt, rol</text>
+    <text x="308" y="158" fill="#0f172a" font-size="11.8" font-weight="bold">AuditoriaEntry: fecha, usuario, accion</text>
+
+    <rect x="578" y="48" width="264" height="132" rx="6" fill="#f4fafb" stroke="#1d7a8c" stroke-width="1.6"/>
+    <text x="710" y="70" text-anchor="middle" fill="#0f4c5c" font-size="13" font-weight="bold">Fábricas y Utilidades</text>
+    <text x="588" y="94" fill="#0f172a" font-size="11.8" font-weight="bold">RepositorioFactory (SQLite / CSV)</text>
+    <text x="588" y="116" fill="#0f172a" font-size="11.8" font-weight="bold">TarifaStrategyFactory (Strategy+Dec)</text>
+    <text x="588" y="138" fill="#0f172a" font-size="11.8" font-weight="bold">ValidadorDatos (DNI, CMP, fechas)</text>
+    <text x="588" y="160" fill="#0f172a" font-size="11.8" font-weight="bold">PasswordHasher (SHA-256 + sal)</text>
+  </g>
+
+  <!-- LEYENDA UML (2 lineas holgadas, cero cortes) -->
+  <g transform="translate(30, 1012)">
+    <rect width="860" height="76" rx="6" fill="#ffffff" stroke="#1d7a8c" stroke-width="1.6"/>
+    <text x="20" y="28" fill="#0f4c5c" font-size="12.5" font-weight="bold">Leyenda UML:</text>
+    <line x1="125" y1="23" x2="172.0" y2="23.0" stroke="#0f4c5c" stroke-width="2.2" stroke-dasharray="6,4"/>
+  <polygon points="185.0,23.0 172.0,29.5 172.0,16.5" fill="#ffffff" stroke="#0f4c5c" stroke-width="1.8"/>
+    <text x="195" y="28" fill="#0f172a" font-size="12" font-weight="bold">Implementación / herencia</text>
+    <line x1="400" y1="23" x2="449.0" y2="23.0" stroke="#0f4c5c" stroke-width="2.2"/>
+  <polygon points="460.0,23.0 449.0,28.2 449.0,17.8" fill="#0f4c5c" stroke="#0f4c5c" stroke-width="1.8"/>
+    <text x="470" y="28" fill="#0f172a" font-size="12" font-weight="bold">Asociación / delegación</text>
+    <text x="20" y="56" fill="#0a3642" font-size="12" font-weight="bold">Patrones: MVC, Factory Method, Repository, Proxy, Decorator, Strategy, State, Command y Observer.</text>
+  </g>
+</svg>
