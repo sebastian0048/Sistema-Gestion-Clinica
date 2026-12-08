@@ -1,0 +1,823 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sistema de Gestión Clínica</title>
+  <meta name="description" content="Sistema de gestión integral de consultas clínicas, pacientes, tarifas por seguro, control de caja, roles y auditoría con arquitectura MVC.">
+  <style>
+    :root {
+      --bg: #f6f9fa;
+      --surface: #ffffff;
+      --surface-subtle: #edf4f6;
+      --ink: #0b2530;
+      --ink-2: #3b525c;
+      --ink-3: #647c87;
+      --primary: #0f4c5c;
+      --primary-hover: #0a3642;
+      --teal: #1d7a8c;
+      --green: #15803d;
+      --border: rgba(11, 37, 48, 0.09);
+      --border-strong: rgba(11, 37, 48, 0.16);
+      --shadow-sm: 0 1px 2px rgba(11, 37, 48, 0.05), 0 4px 12px rgba(11, 37, 48, 0.04);
+      --shadow-lg: 0 2px 4px rgba(11, 37, 48, 0.04), 0 16px 40px -8px rgba(11, 37, 48, 0.12);
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --radius: 14px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+    img { display: block; max-width: 100%; height: auto; }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+    /* Barra de navegacion */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(246, 249, 250, 0.84);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .scroll-progress {
+      position: absolute;
+      left: 0;
+      bottom: -1px;
+      height: 2px;
+      width: 0%;
+      background: var(--teal);
+      transition: width 80ms linear;
+      pointer-events: none;
+    }
+
+    /* Animacion sutil de aparicion al hacer scroll */
+    .reveal {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 480ms var(--ease-out), transform 480ms var(--ease-out);
+      will-change: opacity, transform;
+    }
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .nav-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+    }
+    .brand-mark {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: var(--primary);
+      display: grid;
+      place-items: center;
+      color: #fff;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 14px;
+      color: var(--ink-2);
+    }
+    .nav-links a { transition: color 150ms ease; }
+    .nav-links a:hover { color: var(--ink); }
+
+    /* Botones con feedback tactil */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 40px;
+      padding: 0 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      transition: transform 140ms var(--ease-out), background 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 1px 2px rgba(15, 76, 92, 0.25);
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-ghost {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
+    }
+    .btn-ghost:hover { border-color: var(--primary); color: var(--primary); }
+    .btn-sm { height: 34px; padding: 0 12px; font-size: 13px; border-radius: 8px; }
+
+    /* Contenedor y secciones */
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    section { padding: 72px 0; }
+    .kicker {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-bottom: 10px;
+    }
+    h1, h2, h3 { margin: 0; letter-spacing: -0.025em; text-wrap: balance; }
+    h1 { font-size: clamp(32px, 5vw, 52px); line-height: 1.06; font-weight: 800; }
+    h2 { font-size: clamp(24px, 3.2vw, 34px); line-height: 1.15; font-weight: 750; }
+    .lead { color: var(--ink-2); font-size: 17px; max-width: 60ch; margin: 16px 0 0; }
+
+    /* Hero */
+    .hero { padding: 64px 0 48px; }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 44px;
+      align-items: center;
+    }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+      margin-top: 36px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+    .stat-val {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+    .stat-lbl { font-size: 12.5px; color: var(--ink-3); margin-top: 2px; }
+    .window-frame {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 8px;
+      box-shadow: var(--shadow-lg);
+      transition: transform 320ms var(--ease-out);
+    }
+    .window-frame:hover { transform: translateY(-2px); }
+    .window-frame img { border-radius: 9px; width: 100%; }
+
+    /* Funcionalidades + Simulador interactivo */
+    .split-2 {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 40px;
+      margin-top: 36px;
+      align-items: start;
+    }
+    .feature-list { display: flex; flex-direction: column; }
+    .feature-item {
+      display: grid;
+      grid-template-columns: 44px 1fr;
+      gap: 16px;
+      padding: 20px 0;
+      border-top: 1px solid var(--border);
+    }
+    .feature-item:last-child { border-bottom: 1px solid var(--border); }
+    .feature-num {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--teal);
+      font-variant-numeric: tabular-nums;
+      padding-top: 2px;
+    }
+    .feature-item h3 { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+    .feature-item p { margin: 0; font-size: 14px; color: var(--ink-2); }
+
+    /* Simulador de tarifa vivo (Strategy + Decorator) */
+    .sim-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+    .sim-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+    .sim-sub { font-size: 13px; color: var(--ink-3); margin: 0 0 18px; }
+    .field-lbl { display: block; font-size: 12px; font-weight: 700; color: var(--ink-2); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .seg-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--surface-subtle);
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+    }
+    .seg-btn {
+      padding: 8px 6px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-2);
+      transition: background 180ms var(--ease-out), color 180ms ease, box-shadow 180ms ease, transform 120ms ease;
+    }
+    .seg-btn:active { transform: scale(0.97); }
+    .seg-btn[aria-pressed="true"] {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 1px 3px rgba(11, 37, 48, 0.12);
+    }
+    .amount-input {
+      width: 100%;
+      height: 40px;
+      padding: 0 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      font: 600 15px/1 inherit;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      background: var(--bg);
+      margin-bottom: 16px;
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      margin-bottom: 8px;
+      font-size: 13.5px;
+      cursor: pointer;
+      transition: border-color 150ms ease, background 150ms ease;
+    }
+    .check-row:hover { border-color: var(--teal); background: var(--bg); }
+    .check-row input { accent-color: var(--primary); width: 16px; height: 16px; margin-right: 10px; }
+    .check-left { display: inline-flex; align-items: center; }
+    .check-tag { font-size: 12px; font-weight: 700; color: var(--teal); font-variant-numeric: tabular-nums; }
+    .sim-result {
+      margin-top: 16px;
+      padding: 16px 18px;
+      border-radius: 11px;
+      background: var(--ink);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .sim-result > div:first-child { min-width: 0; flex: 1; }
+    .sim-result small { display: block; font-size: 11.5px; color: #94b8c2; line-height: 1.35; margin-bottom: 2px; }
+    .sim-total {
+      font-size: clamp(22px, 2.2vw, 28px);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: #86efac;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Tabs de arquitectura */
+    .tabs-bar {
+      display: inline-flex;
+      gap: 4px;
+      background: var(--surface-subtle);
+      padding: 4px;
+      border-radius: 11px;
+      margin: 24px 0 20px;
+    }
+    .tab-btn {
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink-2);
+      transition: background 180ms var(--ease-out), color 180ms ease, box-shadow 180ms ease;
+    }
+    .tab-btn[aria-selected="true"] {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 1px 3px rgba(11, 37, 48, 0.12);
+    }
+    .panel {
+      display: none;
+      animation: fadeUp 240ms var(--ease-out);
+    }
+    .panel.active { display: block; }
+    .diagram-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .diagram-box img { margin: 0 auto; max-height: 760px; }
+
+    /* Tabla limpia de patrones con scroll horizontal en movil */
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+    }
+    .clean-table {
+      width: 100%;
+      min-width: 640px;
+      border-collapse: collapse;
+      background: var(--surface);
+      font-size: 14px;
+    }
+    .clean-table th, .clean-table td {
+      text-align: left;
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .clean-table th {
+      background: var(--surface-subtle);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-2);
+    }
+    .clean-table tr:last-child td { border-bottom: 0; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12.5px; color: var(--primary); }
+
+    /* Galeria de capturas */
+    .gallery-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 18px; }
+    .pill-btn {
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-2);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      transition: all 150ms var(--ease-out);
+    }
+    .pill-btn:active { transform: scale(0.97); }
+    .pill-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .gallery-stage {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .gallery-stage img {
+      margin: 0 auto;
+      max-height: 540px;
+      border-radius: 8px;
+      transition: opacity 220ms var(--ease-out);
+    }
+    .gallery-cap {
+      margin: 12px 0 0;
+      text-align: center;
+      font-size: 13.5px;
+      color: var(--ink-2);
+    }
+
+    /* Banner de presentacion con acceso directo a pantalla completa */
+    .deck-cta {
+      background: var(--ink);
+      color: #fff;
+      border-radius: 18px;
+      padding: 36px;
+      display: grid;
+      grid-template-columns: 1fr 1.05fr;
+      gap: 32px;
+      align-items: center;
+      box-shadow: var(--shadow-lg);
+    }
+    .deck-cta p { color: #b9d5dd; margin: 12px 0 24px; font-size: 15px; }
+    .deck-cta .btn-primary { background: var(--teal); }
+    .deck-cta .btn-primary:hover { background: #2390a6; }
+    .deck-cta .btn-ghost {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.18);
+      color: #fff;
+    }
+    .deck-cta .btn-ghost:hover { background: rgba(255, 255, 255, 0.14); color: #fff; border-color: rgba(255, 255, 255, 0.32); }
+    .deck-thumb {
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      position: relative;
+      display: block;
+    }
+    .deck-thumb img { width: 100%; transition: transform 300ms var(--ease-out); }
+    .deck-thumb:hover img { transform: scale(1.02); }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0 48px;
+      font-size: 13px;
+      color: var(--ink-3);
+    }
+    .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+      .reveal { opacity: 1 !important; transform: none !important; }
+    }
+    @media (max-width: 1024px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 32px; }
+      .split-2 { grid-template-columns: 1fr; gap: 32px; }
+      .deck-cta { grid-template-columns: 1fr; gap: 24px; }
+    }
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .container, .nav-inner { padding: 0 18px; }
+      section { padding: 48px 0; }
+      .hero { padding: 36px 0 32px; }
+      .lead { font-size: 15.5px; }
+      .tabs-bar {
+        display: flex;
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      .tab-btn { flex: 1 0 auto; white-space: nowrap; text-align: center; padding: 9px 12px; font-size: 13px; }
+      .diagram-box, .gallery-stage { padding: 12px; }
+      .deck-cta { padding: 26px 22px; border-radius: 14px; }
+    }
+    @media (max-width: 520px) {
+      .brand { font-size: 14px; gap: 8px; }
+      .nav .btn-sm { padding: 0 10px; font-size: 12.5px; }
+      .hero-actions { flex-direction: column; align-items: stretch; }
+      .hero-actions .btn { width: 100%; }
+      .hero-stats { grid-template-columns: 1fr; gap: 14px; margin-top: 26px; padding-top: 18px; }
+      .feature-item { grid-template-columns: 30px 1fr; gap: 12px; padding: 16px 0; }
+      .sim-card { padding: 18px; }
+      .seg-btn { font-size: 12px; padding: 8px 4px; }
+      .sim-result { padding: 14px; gap: 12px; }
+      .sim-total { font-size: 22px; }
+      .footer-inner { flex-direction: column; gap: 6px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="#">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        </span>
+        Sistema de Gestión Clínica
+      </a>
+      <nav class="nav-links" aria-label="Navegación principal">
+        <a href="#funcionalidades">Funcionalidades</a>
+        <a href="#arquitectura">Arquitectura</a>
+        <a href="#capturas">Capturas</a>
+        <a href="#presentacion">Presentación</a>
+      </nav>
+    </div>
+    <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="kicker">Software de gestión clínica</div>
+          <h1>Gestión clínica ordenada, auditable y extensible</h1>
+          <p class="lead">
+            Aplicación para administrar consultas médicas, pacientes, tarifas por seguro, control de caja, roles y auditoría sobre una arquitectura MVC con almacenamiento intercambiable y ocho patrones de diseño.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="presentacion/index.html">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              Ver presentación
+            </a>
+            <a class="btn btn-ghost" href="https://github.com/sebastian0048/Sistema-Gestion-Clinica" target="_blank" rel="noopener">
+              Ver código en GitHub
+            </a>
+          </div>
+          <div class="hero-stats">
+            <div>
+              <div class="stat-val">2 vistas</div>
+              <div class="stat-lbl">Escritorio y consola sobre el mismo núcleo</div>
+            </div>
+            <div>
+              <div class="stat-val">MVC + 8</div>
+              <div class="stat-lbl">Patrones aplicados a reglas reales</div>
+            </div>
+            <div>
+              <div class="stat-val">174 OK</div>
+              <div class="stat-lbl">Verificaciones en dos motores de datos</div>
+            </div>
+          </div>
+        </div>
+        <div class="window-frame">
+          <img src="capturas/02_consultas.png" alt="Módulo principal de gestión de consultas del Sistema de Gestión Clínica">
+        </div>
+      </div>
+    </section>
+
+    <section id="funcionalidades">
+      <div class="container">
+        <div class="kicker">01 Funcionalidades</div>
+        <h2>Del registro de consulta al cierre de caja</h2>
+        <div class="split-2">
+          <div class="feature-list">
+            <div class="feature-item">
+              <div class="feature-num">01</div>
+              <div>
+                <h3>Consultas y ciclo de vida controlado</h3>
+                <p>Registro, edición, filtros combinados y transiciones válidas entre Programada, Atendida y Cancelada, incluyendo la regla clínica de Pediatría para menores de 18 años.</p>
+              </div>
+            </div>
+            <div class="feature-item">
+              <div class="feature-num">02</div>
+              <div>
+                <h3>Tarifas por seguro y modificadores combinables</h3>
+                <p>Cálculo base excluyente por aseguradora combinado con descuentos y recargos opcionales sin duplicar lógica ni multiplicar clases.</p>
+              </div>
+            </div>
+            <div class="feature-item">
+              <div class="feature-num">03</div>
+              <div>
+                <h3>Control de acceso por roles y auditoría</h3>
+                <p>Configuración guiada del primer administrador sin claves fijas, separación entre Administrador y Recepcionista, bloqueo temporal por intentos fallidos y bitácora completa.</p>
+              </div>
+            </div>
+            <div class="feature-item">
+              <div class="feature-num">04</div>
+              <div>
+                <h3>Deshacer operaciones y almacenamiento intercambiable</h3>
+                <p>Historial en pila para revertir cambios recientes sobre consultas y alternancia transparente entre motor relacional y archivos sin alterar las reglas clínicas.</p>
+              </div>
+            </div>
+          </div>
+
+          <aside class="sim-card" aria-label="Simulador interactivo de tarifas">
+            <div class="sim-title">Simulador de cálculo de tarifa</div>
+            <p class="sim-sub">Calcula el monto final combinando tipo de seguro y modificadores aplicables.</p>
+
+            <label class="field-lbl" for="montoBase">Tarifa base (S/)</label>
+            <input class="amount-input" id="montoBase" type="number" min="1" step="10" value="100">
+
+            <span class="field-lbl">Tipo de seguro</span>
+            <div class="seg-group" role="group" aria-label="Tipo de seguro">
+              <button type="button" class="seg-btn" data-seg="1" aria-pressed="false">Particular</button>
+              <button type="button" class="seg-btn" data-seg="0.8" aria-pressed="false">Privado -20%</button>
+              <button type="button" class="seg-btn" data-seg="0.5" aria-pressed="true">SIS -50%</button>
+            </div>
+
+            <span class="field-lbl">Modificadores</span>
+            <label class="check-row">
+              <span class="check-left"><input type="checkbox" id="chkMayor" checked>Adulto mayor</span>
+              <span class="check-tag">-10 %</span>
+            </label>
+            <label class="check-row">
+              <span class="check-left"><input type="checkbox" id="chkEmerg">Emergencia nocturna</span>
+              <span class="check-tag">+15 %</span>
+            </label>
+            <label class="check-row">
+              <span class="check-left"><input type="checkbox" id="chkLab" checked>Copago laboratorio</span>
+              <span class="check-tag">+S/ 25.00</span>
+            </label>
+
+            <div class="sim-result">
+              <strong>Total a pagar</strong>
+              <div class="sim-total" id="simTotal">S/ 70.00</div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section id="arquitectura">
+      <div class="container">
+        <div class="kicker">02 Arquitectura y patrones</div>
+        <h2>Separación de capas y diseño orientado a objetos</h2>
+
+        <div class="tabs-bar" role="tablist" aria-label="Vistas de arquitectura">
+          <button type="button" class="tab-btn" role="tab" aria-selected="true" data-tab="mvc">Diagrama MVC</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="clases">Diagrama de Clases</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="bd">Esquema SQL</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="patrones">Patrones aplicados</button>
+        </div>
+
+        <div id="tab-mvc" class="panel active" role="tabpanel">
+          <div class="diagram-box">
+            <img src="uml/diagrama_mvc.svg" alt="Diagrama de arquitectura MVC y flujo de capas del Sistema de Gestión Clínica">
+          </div>
+        </div>
+
+        <div id="tab-clases" class="panel" role="tabpanel">
+          <div class="diagram-box">
+            <img src="uml/diagrama_clases.svg" alt="Diagrama UML de clases del Sistema de Gestión Clínica">
+          </div>
+        </div>
+
+        <div id="tab-bd" class="panel" role="tabpanel">
+          <div class="diagram-box">
+            <img src="uml/diagrama_bd.svg" alt="Esquema relacional de tablas SQLite3 del Sistema de Gestión Clínica">
+          </div>
+        </div>
+
+        <div id="tab-patrones" class="panel" role="tabpanel">
+          <div class="table-scroll">
+          <table class="clean-table">
+            <thead>
+              <tr>
+                <th>Categoría</th>
+                <th>Patrón</th>
+                <th>Clases principales</th>
+                <th>Propósito en la clínica</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Arquitectónico</td><td><strong>MVC</strong></td><td class="mono">ClinicaModel, ClinicaController, ClinicaWindow</td><td>Aísla las reglas de negocio de la interfaz de escritorio y consola.</td></tr>
+              <tr><td>Creacional</td><td><strong>Factory Method</strong></td><td class="mono">RepositorioFactory, TarifaStrategyFactory</td><td>Centraliza la creación de motores de datos y cadenas de tarifas.</td></tr>
+              <tr><td>Estructural</td><td><strong>Repository + ISP</strong></td><td class="mono">IClinicaRepository</td><td>Permite intercambiar el motor de almacenamiento sin tocar el modelo.</td></tr>
+              <tr><td>Estructural</td><td><strong>Proxy</strong></td><td class="mono">ClinicaControllerProxy</td><td>Exige sesión, separa roles y bloquea intentos fallidos fuera del controlador.</td></tr>
+              <tr><td>Estructural</td><td><strong>Decorator</strong></td><td class="mono">TarifaDecorator</td><td>Combina descuentos y recargos opcionales sin multiplicar subclases.</td></tr>
+              <tr><td>Comportamiento</td><td><strong>Strategy</strong></td><td class="mono">TarifaStrategy</td><td>Encapsula el cálculo base excluyente por tipo de seguro.</td></tr>
+              <tr><td>Comportamiento</td><td><strong>State</strong></td><td class="mono">IEstadoConsultaState</td><td>Controla transiciones válidas y editabilidad entre estados de cita.</td></tr>
+              <tr><td>Comportamiento</td><td><strong>Command</strong></td><td class="mono">IComandoClinica, HistorialComandos</td><td>Implementa Deshacer en pila para operaciones sobre consultas.</td></tr>
+              <tr><td>Comportamiento</td><td><strong>Observer</strong></td><td class="mono">IClinicaObserver</td><td>Notifica cambios en tiempo real a las vistas y registra auditoría.</td></tr>
+            </tbody>
+          </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="capturas">
+      <div class="container">
+        <div class="kicker">03 Demostración</div>
+        <h2>Pantallas reales de la aplicación</h2>
+        <div class="gallery-tabs" role="group" aria-label="Seleccionar pantalla">
+          <button type="button" class="pill-btn active" data-img="capturas/04_caja_reportes.png" data-cap="Resumen diario de caja, desglose por aseguradora y exportación de reportes.">Caja y reportes</button>
+          <button type="button" class="pill-btn" data-img="capturas/03_pacientes.png" data-cap="Registro y edición de pacientes con historial clínico filtrado al instante.">Pacientes</button>
+          <button type="button" class="pill-btn" data-img="capturas/05_auditoria_usuarios.png" data-cap="Administración de usuarios por rol y bitácora de auditoría del sistema.">Auditoría y usuarios</button>
+          <button type="button" class="pill-btn" data-img="capturas/01_login.png" data-cap="Ventana de inicio de sesión autenticada con protección contra intentos fallidos.">Inicio de sesión</button>
+          <button type="button" class="pill-btn" data-img="capturas/02_consultas.png" data-cap="Gestión de consultas: filtros combinados, cálculo estimado de tarifas, estados y botón Deshacer.">Consultas</button>
+        </div>
+        <div class="gallery-stage">
+          <img id="galleryImg" src="capturas/04_caja_reportes.png" alt="Captura de la aplicación">
+          <p class="gallery-cap" id="galleryCap">Resumen diario de caja, desglose por aseguradora y exportación de reportes.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="presentacion">
+      <div class="container">
+        <div class="deck-cta">
+          <div>
+            <div class="kicker" style="color:#7ec8d6;">04 Presentación</div>
+            <h2>Presentación interactiva del proyecto</h2>
+            <p>
+              Recorre las 11 diapositivas directamente desde el navegador con navegación por teclado y modo pantalla completa, o descarga el archivo PowerPoint original.
+            </p>
+            <div class="hero-actions" style="margin-top:0;">
+              <a class="btn btn-primary" href="presentacion/index.html">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                Abrir presentación
+              </a>
+              <a class="btn btn-ghost" href="presentacion/Presentacion_Sistema_Gestion_Clinica.pptx" download>
+                Descargar PPTX
+              </a>
+            </div>
+          </div>
+          <a class="deck-thumb" href="presentacion/index.html" aria-label="Abrir presentación interactiva">
+            <img src="presentacion/slides/slide_01.png" alt="Portada de la presentación Sistema de Gestión Clínica">
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>Sistema de Gestión Clínica</span>
+      <a href="https://github.com/sebastian0048/Sistema-Gestion-Clinica" target="_blank" rel="noopener">github.com/sebastian0048/Sistema-Gestion-Clinica</a>
+    </div>
+  </footer>
+
+  <script>
+    // Simulador de tarifas
+    let segFactor = 0.5;
+    const montoInput = document.getElementById('montoBase');
+    const chkMayor = document.getElementById('chkMayor');
+    const chkEmerg = document.getElementById('chkEmerg');
+    const chkLab = document.getElementById('chkLab');
+    const simTotal = document.getElementById('simTotal');
+
+    function recalcular() {
+      const base = Math.max(0, parseFloat(montoInput.value) || 0);
+      let total = base * segFactor;
+      if (chkMayor.checked) total *= 0.90;
+      if (chkEmerg.checked) total *= 1.15;
+      if (chkLab.checked)   total += 25.0;
+      simTotal.textContent = 'S/ ' + total.toFixed(2);
+    }
+
+    document.querySelectorAll('.seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.seg-btn').forEach(b => b.setAttribute('aria-pressed', 'false'));
+        btn.setAttribute('aria-pressed', 'true');
+        segFactor = parseFloat(btn.dataset.seg);
+        recalcular();
+      });
+    });
+    [montoInput, chkMayor, chkEmerg, chkLab].forEach(el => el.addEventListener('input', recalcular));
+    recalcular();
+
+    // Pestanas de arquitectura
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.setAttribute('aria-selected', 'false'));
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        btn.setAttribute('aria-selected', 'true');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // Galeria de capturas
+    const gImg = document.getElementById('galleryImg');
+    const gCap = document.getElementById('galleryCap');
+    document.querySelectorAll('.pill-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        gImg.style.opacity = '0.35';
+        setTimeout(() => {
+          gImg.src = btn.dataset.img;
+          gCap.textContent = btn.dataset.cap;
+          gImg.style.opacity = '1';
+        }, 120);
+      });
+    });
+
+    // Barra de progreso de lectura + aparicion suave al hacer scroll
+    const scrollBar = document.getElementById('scrollProgress');
+    function updateScrollBar() {
+      const h = document.documentElement;
+      const max = h.scrollHeight - h.clientHeight;
+      scrollBar.style.width = max > 0 ? ((window.scrollY / max) * 100) + '%' : '0%';
+    }
+    window.addEventListener('scroll', updateScrollBar, { passive: true });
+    updateScrollBar();
+
+    const revealTargets = document.querySelectorAll(
+      '#funcionalidades .kicker, #funcionalidades h2, .feature-item, .sim-card, ' +
+      '#arquitectura .kicker, #arquitectura h2, .tabs-bar, #arquitectura .panel.active, ' +
+      '#capturas .kicker, #capturas h2, .gallery-tabs, .gallery-stage, .deck-cta'
+    );
+    revealTargets.forEach((el, idx) => {
+      el.classList.add('reveal');
+      if (el.classList.contains('feature-item')) {
+        el.style.transitionDelay = ((idx % 4) * 55) + 'ms';
+      }
+    });
+
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            io.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -36px 0px' });
+      revealTargets.forEach(el => io.observe(el));
+    } else {
+      revealTargets.forEach(el => el.classList.add('is-visible'));
+    }
+  </script>
+</body>
+</html>
