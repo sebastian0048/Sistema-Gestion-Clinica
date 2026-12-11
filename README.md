@@ -7,7 +7,7 @@
 Aplicación para la gestión integral de consultas clínicas, pacientes, médicos, tarifas por seguro, caja y auditoría. Implementa la arquitectura **Modelo-Vista-Controlador** con almacenamiento intercambiable, autenticación por roles, dos vistas independientes de escritorio y consola, y ocho patrones de diseño orientados a objetos.
 
 ---
-#Integrantes : 
+# Integrantes : 
 - Keneth Sebastian Cutimbo Quispe
 - Johan Hugo Vilca Flores
 
