@@ -1,0 +1,202 @@
+\documentclass[12pt]{article}
+\usepackage[spanish]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage[a4paper, top=2.5cm, bottom=1.8cm, left=2.5cm, right=2.5cm]{geometry}
+\usepackage{enumitem}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{hyperref}
+
+\lstset{
+    language=C++,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{blue},
+    commentstyle=\color{green!50!black},
+    stringstyle=\color{red},
+    numbers=left,
+    numberstyle=\tiny,
+    breaklines=true,
+    frame=single,
+    showstringspaces=false
+}
+
+\begin{document}
+
+% Encabezado con logo a la izquierda y texto a la derecha
+\noindent
+\begin{minipage}{0.22\textwidth}
+    \includegraphics[width=\linewidth]{unsa_logo.png}
+\end{minipage}
+\hfill
+\begin{minipage}{0.75\textwidth}
+    \centering
+    \footnotesize
+    \textbf{UNIVERSIDAD NACIONAL DE SAN AGUSTÍN DE AREQUIPA} \\ 
+    \textbf{FACULTAD DE INGENIERÍA DE PRODUCCIÓN Y SERVICIOS} \\
+    \textbf{ESCUELA PROFESIONAL DE INGENIERÍA DE SISTEMAS}
+\end{minipage}
+
+\vspace{0.2cm}
+
+\begin{center}
+    \textbf{\large DOCUMENTACIÓN TÉCNICA DEL PROYECTO FINAL} \\
+    \textbf{\normalsize Sistema de Gestión Clínica (MVC y Patrones de Diseño en C++17)}
+\end{center}
+
+\vspace{0.3cm}
+
+\noindent
+\textbf{Asignatura:} Tecnología de Objetos — Guía de Práctica N° 07 \\
+\textbf{Docente:} Ing. Diego Alonso Iquira Becerra \\
+\textbf{Integrantes:}
+\begin{itemize}[leftmargin=0.8cm, topsep=2pt, itemsep=1pt]
+    \item Keneth Sebastian Cutimbo Quispe
+    \item Johan Hugo Vilca Flores
+\end{itemize}
+\textbf{Portal Web y Repositorio:} \url{https://sebastian0048.github.io/Sistema-Gestion-Clinica/}
+
+\vspace{0.2cm}
+\hrule
+\vspace{0.3cm}
+
+\section{Introducción y Descripción del Proyecto}
+El presente documento detalla el diseño arquitectónico, la implementación orientada a objetos y las decisiones de ingeniería aplicadas en el desarrollo del \textbf{Sistema de Gestión Clínica}, elaborado como proyecto final para la asignatura de Tecnología de Objetos. La solución consiste en una aplicación de software escrita en \textbf{C++17} orientada a administrar de manera integral el flujo operativo de un establecimiento de salud.
+
+El sistema cubre el ciclo completo de atención: registro y validación clínica de pacientes, administración de médicos y especialidades, programación y control de estados de consultas médicas, cálculo dinámico de tarifas según cobertura de seguro, control de caja, reversión de operaciones (\textit{Deshacer}) y registro de auditoría en tiempo real. Para demostrar un desacoplamiento efectivo, el núcleo de negocio soporta dos interfaces de usuario completamente independientes (una interfaz gráfica de escritorio desarrollada con \textbf{Qt6 Widgets} y una interfaz de línea de comandos en consola) y dos motores de persistencia intercambiables en tiempo de ejecución (\textbf{SQLite3} y archivos planos \textbf{CSV}).
+
+\section{Problema Abordado y Justificación}
+En consultorios médicos y clínicas de pequeña o mediana escala, la gestión operativa suele presentar deficiencias críticas derivadas del uso de registros manuales o sistemas monolíticos rígidos:
+
+\begin{itemize}[leftmargin=0.6cm]
+    \item \textbf{Errores en liquidación de tarifas:} La combinación de distintos tipos de seguro (Particular, Seguro Privado, SIS) con recargos o descuentos especiales (adulto mayor, atención nocturna, copagos de laboratorio) genera cálculos inconsistentes cuando se codifican mediante estructuras condicionales rígidas.
+    \item \textbf{Vulnerabilidad y falta de trazabilidad:} La ausencia de autenticación robusta y control de permisos por rol permite modificaciones o eliminaciones no autorizadas de citas e historiales sin dejar rastro de quién ejecutó la operación.
+    \item \textbf{Alto acoplamiento tecnológico:} En aplicaciones tradicionales, la lógica de negocio suele depender directamente de la interfaz gráfica o de un único motor de base de datos, impidiendo realizar pruebas unitarias aisladas o migrar el almacenamiento sin reescribir el sistema.
+    \item \textbf{Falta de tolerancia a errores operativos:} Ante un registro equivocado o un cambio de estado accidental en una cita, el personal administrativo carece de mecanismos seguros para revertir la última acción.
+\end{itemize}
+
+\noindent \textbf{Justificación técnica:} El proyecto aborda estas problemáticas aplicando los principios de la Programación Orientada a Objetos (encapsulamiento, herencia, polimorfismo e interfaces abstractas), la arquitectura Modelo-Vista-Controlador (MVC) y ocho patrones de diseño clásicos junto con el patrón Repository, logrando un software modular, verificable mediante \textbf{174 pruebas unitarias} automatizadas y extensible sin modificar el código existente.
+
+\section{Arquitectura General de la Solución}
+La aplicación se estructura en capas claramente delimitadas bajo el patrón arquitectónico \textbf{Modelo-Vista-Controlador (MVC)}, complementado con una capa de persistencia abstraída y una capa de seguridad perimetral:
+
+\begin{enumerate}[label=\textbf{\arabic*.}]
+    \item \textbf{Capa de Modelo (\texttt{include/model/}, \texttt{storage/}, \texttt{strategy/}, \texttt{validation/}):} Contiene las entidades del dominio (\texttt{Paciente}, \texttt{Medico}, \texttt{Consulta}, \texttt{Usuario}, \texttt{RegistroAuditoria}), las reglas de validación clínica (como la verificación de edad máxima para la especialidad de Pediatría), el cálculo polimórfico de tarifas y el acceso a datos mediante \texttt{IClinicaRepository}. Esta capa no posee ninguna dependencia hacia bibliotecas gráficas.
+    \item \textbf{Capa de Vista (\texttt{include/view/} y \texttt{src/consola/}):} Implementa dos clientes independientes: una aplicación de escritorio enriquecida con Qt6 Widgets (ventanas de configuración inicial, login, gestión de citas, pacientes, caja y auditoría) y una vista de consola. Ambas se limitan a capturar eventos del usuario y renderizar el estado del modelo.
+    \item \textbf{Capa de Controlador y Seguridad (\texttt{include/controller/}, \texttt{proxy/}, \texttt{command/}):} \texttt{ClinicaController} coordina los casos de uso entre la vista y el modelo. El acceso al controlador está protegido por \texttt{ClinicaControllerProxy}, que exige una sesión autenticada (SHA-256 con sal aleatoria) y valida permisos según el rol (\texttt{Administrador} o \texttt{Recepcionista}). Las acciones mutables se encapsulan mediante comandos apilables para soportar Deshacer (\textit{Undo}).
+\end{enumerate}
+
+\section{Diagrama de Arquitectura MVC}
+El siguiente diagrama ilustra el flujo de comunicación entre las vistas (Qt6 y Consola), el controlador protegido por proxy, los observadores reactivos y el modelo desacoplado de la persistencia:
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.92\textwidth]{diagrama_mvc.png}
+    \caption{Diagrama de Arquitectura Modelo-Vista-Controlador (MVC) del Sistema.}
+\end{figure}
+
+\section{Diagrama de Clases y Modelo Relacional}
+El diseño orientado a objetos se fundamenta en clases base abstractas (interfaces puras en C++17 con destructores virtuales y métodos virtuales puros \texttt{= 0}) que permiten el polimorfismo en tiempo de ejecución y la inyección de dependencias:
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.95\textwidth]{diagrama_clases.png}
+    \caption{Diagrama de Clases UML de los módulos principales en C++17.}
+\end{figure}
+
+Para el motor relacional SQLite3 (\texttt{sql/schema.sql}), la persistencia garantiza integridad referencial mediante claves foráneas (\texttt{FOREIGN KEY}), restricciones de unicidad e índices de búsqueda:
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.88\textwidth]{diagrama_bd.png}
+    \caption{Esquema Relacional de Base de Datos en SQLite3.}
+\end{figure}
+
+\section{Descripción de los Patrones de Diseño Implementados}
+Se seleccionaron e implementaron ocho patrones de diseño orientados a objetos (más MVC), cada uno orientado a resolver un problema estructural o de comportamiento concreto:
+
+\begin{table}[h!]
+    \centering
+    \footnotesize
+    \renewcommand{\arraystretch}{1.35}
+    \begin{tabularx}{\textwidth}{l l l X}
+        \toprule
+        \textbf{Categoría} & \textbf{Patrón} & \textbf{Clases Principales} & \textbf{Problema Resuelto y Aplicación} \\
+        \midrule
+        Creacional & \textbf{Factory Method} & \texttt{RepositorioFactory}, \texttt{TarifaStrategyFactory} & Centraliza la instanciación del motor de almacenamiento (SQLite3/CSV) y ensambla cadenas de tarifas sin acoplar al controlador. \\
+        Estructural & \textbf{Repository} & \texttt{IClinicaRepository}, \texttt{Sqlite...}, \texttt{Csv...} & Abstrae la persistencia como una colección en memoria, permitiendo alternar entre SQL y CSV sin alterar la lógica de negocio. \\
+        Estructural & \textbf{Proxy} & \texttt{ClinicaControllerProxy} & Controla el acceso al controlador real: exige sesión activa, aplica bloqueo temporal tras intentos fallidos y valida permisos por rol. \\
+        Estructural & \textbf{Decorator} & \texttt{TarifaDecorator} y 3 decoradores & Apila modificadores dinámicamente (Adulto mayor $-10\%$, Nocturno $+15\%$, Lab $+S/\ 25.00$) evitando explosión de subclases. \\
+        Comportam. & \textbf{Strategy} & \texttt{TarifaStrategy} (\texttt{Particular}, \texttt{Privado}, \texttt{Sis}) & Encapsula algoritmos base de descuento por seguro ($0\%$, $-20\%$, $-50\%$), cumpliendo el principio Abierto/Cerrado. \\
+        Comportam. & \textbf{State} & \texttt{IEstadoConsultaState} & Modela el ciclo de vida de la cita (\texttt{Programada} $\rightarrow$ \texttt{Atendida} / \texttt{Cancelada}), bloqueando la edición de consultas cerradas. \\
+        Comportam. & \textbf{Command} & \texttt{IComandoClinica}, \texttt{HistorialComandos} & Encapsula acciones en objetos con \texttt{ejecutar()} y \texttt{deshacer()} apilados en \texttt{std::stack}, limpiándose al cerrar sesión. \\
+        Comportam. & \textbf{Observer} & \texttt{IClinicaObserver}, \texttt{ClinicaWindow} & Desacopla notificaciones: al mutar el modelo, la interfaz Qt6 se refresca y el módulo de auditoría registra el evento en vivo. \\
+        \bottomrule
+    \end{tabularx}
+    \caption{Resumen de patrones de diseño implementados y su justificación técnica.}
+\end{table}
+
+\section{Explicación de las Principales Decisiones de Diseño}
+\begin{enumerate}[label=\textbf{\arabic*.}]
+    \item \textbf{Persistencia dual intercambiable mediante parámetro de arranque:} Se diseñó la interfaz \texttt{IClinicaRepository} para que tanto \texttt{SqliteClinicaRepository} como \texttt{CsvClinicaRepository} respeten exactamente las mismas reglas de integridad, generación de identificadores y ordenamiento. Esto permite alternar el almacenamiento mediante \texttt{--storage=sqlite} o \texttt{--storage=csv} y ejecutar las 174 pruebas unitarias sobre ambos motores.
+    \item \textbf{Seguridad sin credenciales quemadas en código (\textit{Hardcoded}):} En el primer arranque del sistema, si no existen usuarios registrados, se activa una configuración inicial guiada para crear el primer Administrador. Las contraseñas se almacenan mediante hash \textbf{SHA-256 con sal criptográfica aleatoria} por usuario (\texttt{include/security/}), complementado con un bloqueo temporal en el Proxy tras intentos fallidos de inicio de sesión.
+    \item \textbf{Validación clínica en el dominio y no solo en la vista:} Las reglas críticas —como el formato de DNI, campos obligatorios y la restricción de edad para citas en la especialidad de Pediatría— residen en \texttt{include/validation/} y lanzan excepciones controladas. De este modo, tanto la vista Qt6 como la vista de consola garantizan la misma integridad de datos.
+    \item \textbf{Limpieza automática de historial Command al cerrar sesión:} Para evitar que un usuario que inicia sesión posteriormente pueda revertir operaciones ejecutadas por un operador anterior, \texttt{HistorialComandos} vacía su pila de comandos automáticamente durante el cierre de sesión.
+    \item \textbf{Gestión de memoria moderna en C++17:} Se emplearon punteros inteligentes (\texttt{std::unique\_ptr} y \texttt{std::shared\_ptr}) para gestionar la propiedad de repositorios, estrategias, decoradores y comandos, previniendo fugas de memoria (\textit{memory leaks}).
+\end{enumerate}
+
+\section{Demostración de la Interfaz Gráfica (Qt6 Widgets)}
+A continuación se presentan las vistas principales de la aplicación de escritorio desarrolladas con Qt6 Widgets, evidenciando el control de acceso por roles, la gestión integral de consultas con deshacer (\textit{Undo}), el historial clínico y los reportes de caja:
+
+\begin{figure}[h!]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{01_login.png}
+        \caption{Inicio de sesión y selección de motor.}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{02_consultas.png}
+        \caption{Gestión de consultas, filtros y Undo.}
+    \end{subfigure}
+    
+    \vspace{0.3cm}
+    
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{03_pacientes.png}
+        \caption{Registro de pacientes e historial clínico.}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{04_caja_reportes.png}
+        \caption{Control de caja, reportes y auditoría.}
+    \end{subfigure}
+    \caption{Capturas de funcionamiento de la interfaz gráfica Qt6 Widgets.}
+\end{figure}
+
+\section{Conclusiones y Posibles Mejoras}
+\subsection*{9.1. Conclusiones}
+\begin{itemize}[leftmargin=0.6cm]
+    \item \textbf{Validación práctica del desacoplamiento MVC:} La existencia de dos vistas funcionales (Qt6 Widgets y Consola) operando sobre el mismo núcleo en C++17 demuestra que aislar completamente la lógica de negocio de la presentación reduce la duplicación de código y facilita el mantenimiento.
+    \item \textbf{Sinergia entre patrones de diseño:} Combinar \textit{Strategy} con \textit{Decorator} y \textit{Factory Method} resolvió de forma extensible la variabilidad de tarifas médicas sin recurrir a condicionales anidados ni herencias múltiples complejas.
+    \item \textbf{Confiabilidad mediante pruebas automatizadas:} La implementación de 174 verificaciones unitarias sobre los repositorios SQLite3 y CSV permitió detectar inconsistencias tempranas y asegurar la estabilidad del sistema antes de la entrega.
+\end{itemize}
+
+\subsection*{9.2. Posibles Mejoras Futuras}
+\begin{itemize}[leftmargin=0.6cm]
+    \item \textbf{Exposición de servicios web (API REST):} Incorporar un servidor HTTP ligero sobre el mismo \texttt{ClinicaControllerProxy} para permitir reservas de citas desde portales web o aplicaciones móviles.
+    \item \textbf{Generación nativa de documentos clínicos en PDF:} Ampliar el módulo de reportes (actualmente CSV y HTML) para emitir recetas médicas, historias clínicas y comprobantes de pago firmados en formato PDF.
+    \item \textbf{Cifrado de base de datos en reposo:} Integrar SQLCipher o copias de seguridad programadas automáticas para reforzar la protección de datos sensibles de los pacientes.
+\end{itemize}
+
+\end{document}
